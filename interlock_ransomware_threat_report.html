@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interlock Ransomware — Executive Threat Intelligence Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #0f1318;
+    --surface2: #141920;
+    --border: #1e2730;
+    --red: #e5323b;
+    --red-dim: #6b1a1f;
+    --amber: #f5a623;
+    --amber-dim: #5a3d0e;
+    --green: #39d353;
+    --green-dim: #1a3d22;
+    --cyan: #38bdf8;
+    --cyan-dim: #0c3349;
+    --text: #d4dce8;
+    --text-muted: #677080;
+    --text-bright: #eef2f8;
+    --mono: 'Share Tech Mono', monospace;
+    --display: 'Barlow Condensed', sans-serif;
+    --body: 'Barlow', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(180deg, #12080a 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--red-dim);
+    padding: 32px 40px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 40px,
+      rgba(229,50,59,0.03) 40px,
+      rgba(229,50,59,0.03) 41px
+    );
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .classification-bar {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--red);
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+  .report-title {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(32px, 5vw, 60px);
+    line-height: 0.95;
+    color: var(--text-bright);
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+  .report-title span { color: var(--red); }
+  .report-subtitle {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    letter-spacing: 0.08em;
+  }
+  .threat-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    padding: 4px 10px;
+    border: 1px solid;
+    text-transform: uppercase;
+  }
+  .badge-red { border-color: var(--red); color: var(--red); background: rgba(229,50,59,0.08); }
+  .badge-amber { border-color: var(--amber); color: var(--amber); background: rgba(245,166,35,0.08); }
+  .badge-cyan { border-color: var(--cyan); color: var(--cyan); background: rgba(56,189,248,0.08); }
+  .threat-level-big {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 48px;
+    color: var(--red);
+    line-height: 1;
+    letter-spacing: 0.05em;
+  }
+  .threat-label { font-family: var(--mono); font-size: 9px; color: var(--text-muted); letter-spacing: 0.15em; text-align: right; }
+
+  .meta-row {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    position: relative;
+  }
+  .meta-item { font-family: var(--mono); font-size: 11px; }
+  .meta-item .label { color: var(--text-muted); display: block; font-size: 9px; letter-spacing: 0.1em; margin-bottom: 2px; text-transform: uppercase; }
+  .meta-item .value { color: var(--text-bright); }
+  .meta-item .value.red { color: var(--red); }
+  .meta-item .value.amber { color: var(--amber); }
+  .meta-item .value.green { color: var(--green); }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 1280px; margin: 0 auto; padding: 32px 40px; }
+
+  /* ── EXEC SUMMARY ── */
+  .exec-summary {
+    background: linear-gradient(135deg, rgba(229,50,59,0.06) 0%, transparent 60%);
+    border: 1px solid var(--red-dim);
+    border-left: 3px solid var(--red);
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .exec-summary strong { color: var(--text-bright); }
+
+  /* ── SECTION HEADINGS ── */
+  .section {
+    margin-bottom: 40px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--red);
+    border: 1px solid var(--red-dim);
+    padding: 2px 6px;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.05em;
+    color: var(--text-bright);
+    text-transform: uppercase;
+  }
+  .section-icon { color: var(--red); font-size: 14px; }
+
+  /* ── CARDS ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px 18px;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .card-value {
+    font-size: 13px;
+    color: var(--text-bright);
+    line-height: 1.5;
+  }
+  .card-accent { border-left: 2px solid var(--red); }
+  .card-amber-accent { border-left: 2px solid var(--amber); }
+  .card-cyan-accent { border-left: 2px solid var(--cyan); }
+  .card-green-accent { border-left: 2px solid var(--green); }
+
+  /* ── TIMELINE ── */
+  .timeline {
+    position: relative;
+    padding-left: 20px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--red), var(--border));
+  }
+  .tl-item {
+    position: relative;
+    padding: 0 0 20px 20px;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -8px; top: 5px;
+    width: 8px; height: 8px;
+    border: 1px solid var(--red);
+    background: var(--bg);
+    transform: rotate(45deg);
+  }
+  .tl-item.amber::before { border-color: var(--amber); }
+  .tl-item.green::before { border-color: var(--green); }
+  .tl-item.cyan::before { border-color: var(--cyan); }
+  .tl-date {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--red);
+    margin-bottom: 4px;
+    letter-spacing: 0.08em;
+  }
+  .tl-item.amber .tl-date { color: var(--amber); }
+  .tl-item.green .tl-date { color: var(--green); }
+  .tl-item.cyan .tl-date { color: var(--cyan); }
+  .tl-desc { font-size: 13px; color: var(--text); line-height: 1.6; }
+  .tl-desc strong { color: var(--text-bright); }
+
+  /* ── TECHNIQUE TABLE ── */
+  .ttp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .ttp-table thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .ttp-table th {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-align: left;
+    padding: 10px 14px;
+    text-transform: uppercase;
+  }
+  .ttp-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .ttp-table tr:hover td { background: var(--surface); }
+  .ttp-id {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+  .ttp-tactic {
+    font-size: 11px;
+    color: var(--amber);
+  }
+  .ttp-name { color: var(--text-bright); font-weight: 500; }
+  .ttp-detail { color: var(--text-muted); font-size: 12px; }
+
+  /* ── IOC BLOCK ── */
+  .ioc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .ioc-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .ioc-header {
+    background: var(--surface2);
+    padding: 8px 14px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ioc-header::before {
+    content: '◆';
+    color: var(--red);
+    font-size: 8px;
+  }
+  .ioc-list {
+    list-style: none;
+    padding: 10px 0;
+  }
+  .ioc-list li {
+    padding: 5px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--green);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    word-break: break-all;
+  }
+  .ioc-list li:last-child { border-bottom: none; }
+  .ioc-list li .ioc-note {
+    display: block;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  /* ── KQL CODE BLOCKS ── */
+  .kql-block {
+    background: #090c10;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--cyan);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .kql-label {
+    background: var(--surface2);
+    padding: 6px 14px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+  .kql-code {
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #a8c8f0;
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+  .kql-kw { color: #7dd3fc; }
+  .kql-op { color: #fb923c; }
+  .kql-str { color: #86efac; }
+  .kql-fn { color: #d8b4fe; }
+  .kql-comment { color: var(--text-muted); }
+
+  /* ── IMPACT BAR ── */
+  .impact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .impact-cell {
+    background: var(--surface);
+    padding: 16px;
+    text-align: center;
+  }
+  .impact-num {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--red);
+    display: block;
+  }
+  .impact-num.amber { color: var(--amber); }
+  .impact-num.cyan { color: var(--cyan); }
+  .impact-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* ── SECTOR TAGS ── */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sector-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .sector-tag.active {
+    border-color: var(--red-dim);
+    color: var(--red);
+    background: rgba(229,50,59,0.06);
+  }
+
+  /* ── KILL CHAIN ── */
+  .killchain {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0;
+  }
+  .kc-phase {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 14px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kc-phase::after {
+    content: '→';
+    position: absolute;
+    right: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--red);
+    font-size: 16px;
+    z-index: 1;
+  }
+  .kc-phase:last-child::after { display: none; }
+  .kc-phase-num {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--red);
+    margin-bottom: 4px;
+  }
+  .kc-phase-name {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text-bright);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .kc-tools {
+    list-style: none;
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .kc-tools li::before { content: '› '; color: var(--red); }
+
+  /* ── MITIGATION CHECKLIST ── */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: var(--green);
+    margin-top: 2px;
+  }
+  .check-icon.priority { border-color: var(--red); color: var(--red); }
+  .check-label strong { color: var(--text-bright); }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+  .footer span { color: var(--red); }
+
+  /* ── TWO COLUMN ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 768px) {
+    .two-col { grid-template-columns: 1fr; }
+    .page { padding: 20px; }
+    .header { padding: 20px; }
+    .killchain { grid-template-columns: 1fr; }
+    .kc-phase::after { display: none; }
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0;
+    opacity: 0.3;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--red);
+  }
+  .divider-text {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--red);
+    letter-spacing: 0.2em;
+    white-space: nowrap;
+  }
+
+  /* highlight */
+  .hl { color: var(--amber); font-weight: 500; }
+  .hl-red { color: var(--red); }
+  .hl-cyan { color: var(--cyan); }
+  .hl-green { color: var(--green); }
+
+  p + p { margin-top: 10px; }
+
+  .note-block {
+    background: rgba(245,166,35,0.06);
+    border: 1px solid var(--amber-dim);
+    border-left: 3px solid var(--amber);
+    padding: 12px 16px;
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.6;
+    margin-top: 16px;
+  }
+  .note-block strong { color: var(--amber); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="classification-bar">// TLP:WHITE — UNRESTRICTED DISTRIBUTION // THREAT INTELLIGENCE REPORT //</div>
+  <div class="header-top">
+    <div>
+      <div class="report-title"><span>INTERLOCK</span><br>RANSOMWARE</div>
+      <div class="report-subtitle">EXECUTIVE THREAT INTELLIGENCE REPORT · MARCH 2026 · UPDATED FROM VERIFIED SOURCES</div>
+    </div>
+    <div class="threat-badge">
+      <div class="threat-level-big">HIGH</div>
+      <div class="threat-label">THREAT LEVEL</div>
+      <div style="margin-top:8px; display:flex; flex-direction:column; gap:4px; align-items:flex-end;">
+        <div class="badge badge-red">ACTIVE THREAT</div>
+        <div class="badge badge-amber">DOUBLE EXTORTION</div>
+        <div class="badge badge-cyan">AI-ASSISTED MALWARE</div>
+      </div>
+    </div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-item"><span class="label">Also Known As</span><span class="value">Nefarious Mantis / Hive0163</span></div>
+    <div class="meta-item"><span class="label">First Observed</span><span class="value">September 2024</span></div>
+    <div class="meta-item"><span class="label">Operation Type</span><span class="value amber">Closed Group / Non-RaaS</span></div>
+    <div class="meta-item"><span class="label">Known Victims</span><span class="value red">60+ Confirmed</span></div>
+    <div class="meta-item"><span class="label">Primary Motive</span><span class="value">Financial Extortion</span></div>
+    <div class="meta-item"><span class="label">Joint Advisory</span><span class="value green">FBI/CISA/HHS — AA25-203A</span></div>
+    <div class="meta-item"><span class="label">Report Date</span><span class="value">18 March 2026</span></div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- EXECUTIVE SUMMARY -->
+  <div class="exec-summary">
+    <strong>Executive Summary:</strong> Interlock is a <strong>financially motivated, closed-group ransomware operation</strong> first identified in September 2024 that has rapidly become one of the most technically capable extortion threats targeting North American and European organizations. Unlike most modern ransomware operations, <strong>Interlock does not follow a Ransomware-as-a-Service (RaaS) model</strong> — it operates as a small, tightly-controlled team that develops its own tooling and manages its own infrastructure. The group employs a <strong>double extortion strategy</strong>: data is exfiltrated first via AzCopy to attacker-controlled Azure blob storage, then encrypted. As of early 2026, Interlock has introduced AI-generated malware ("Slopoly"), a custom EDR-killing utility ("Hotta Killer"), and a new PHP-based RAT iteration — marking a significant capability escalation. The FBI and CISA issued a joint advisory (AA25-203A) in July 2025 and warned of upgraded, detection-resistant malware. <strong>Average dwell time before ransomware deployment is 17 days</strong>, providing a critical detection window for defenders.
+  </div>
+
+  <!-- SECTION 1: THREAT ACTOR PROFILE -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <span class="section-title">Threat Actor Profile</span>
+    </div>
+    <div class="card-grid">
+      <div class="card card-accent">
+        <div class="card-title">Primary Name</div>
+        <div class="card-value"><span class="hl-red">Interlock Ransomware</span></div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-title">Known Aliases / Tracking IDs</div>
+        <div class="card-value">Nefarious Mantis (Arctic Wolf)<br>Hive0163 (IBM X-Force)<br>WINDYTWIST.SEA (Mandiant)</div>
+      </div>
+      <div class="card card-amber-accent">
+        <div class="card-title">Country of Origin</div>
+        <div class="card-value">Unknown — likely Eastern Europe or Russia-adjacent based on operational patterns. No confirmed attribution.</div>
+      </div>
+      <div class="card card-amber-accent">
+        <div class="card-title">Affiliation / Model</div>
+        <div class="card-value"><span class="hl">Closed, private group.</span> No public affiliates, no RaaS advertisements. Operates on a trusted-referral model. Likely spinoff or rebrand of <span class="hl">Rhysida</span> ransomware group, sharing code and TTPs.</div>
+      </div>
+      <div class="card card-cyan-accent">
+        <div class="card-title">Motivation</div>
+        <div class="card-value">Purely <span class="hl-cyan">financial</span>. Targets selected opportunistically based on perceived payment capability, not ideology or nation-state direction.</div>
+      </div>
+      <div class="card card-cyan-accent">
+        <div class="card-title">Leak Site</div>
+        <div class="card-value">"<span class="hl-cyan">Worldwide Secrets Blog</span>" — Tor-hosted. Used to publish victim data and apply pressure. Group has followed through on publication threats against non-paying victims.</div>
+      </div>
+    </div>
+    <div class="note-block" style="margin-top:16px;">
+      <strong>Rhysida Link:</strong> Open-source reporting and code analysis confirm substantial overlap between Interlock and Rhysida ransomware variants, suggesting Interlock may have emerged as a splinter or successor group, inheriting codebase with added refinements around destructive recovery sabotage and selective encryption speed.
+    </div>
+  </div>
+
+  <!-- SECTION 2: TARGET PROFILE -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <span class="section-title">Target Profile &amp; Victimology</span>
+    </div>
+    <div class="impact-grid">
+      <div class="impact-cell"><span class="impact-num">60+</span><span class="impact-label">Confirmed Victims (Leak Site)</span></div>
+      <div class="impact-cell"><span class="impact-num amber">1.5TB</span><span class="impact-label">Data Stolen (DaVita Breach)</span></div>
+      <div class="impact-cell"><span class="impact-num cyan">200K+</span><span class="impact-label">DaVita Patients Affected</span></div>
+      <div class="impact-cell"><span class="impact-num">250GB</span><span class="impact-label">Education Sector Exfil (FortiGuard Case)</span></div>
+      <div class="impact-cell"><span class="impact-num amber">17</span><span class="impact-label">Avg Dwell Days Pre-Encryption</span></div>
+      <div class="impact-cell"><span class="impact-num">2</span><span class="impact-label">Operating Regions (NA + Europe)</span></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="card-title" style="margin-bottom:10px;">Targeted Sectors</div>
+        <div class="tag-row">
+          <span class="sector-tag active">Healthcare</span>
+          <span class="sector-tag active">Education</span>
+          <span class="sector-tag active">Government</span>
+          <span class="sector-tag active">Technology</span>
+          <span class="sector-tag active">Manufacturing</span>
+          <span class="sector-tag active">Professional Services</span>
+          <span class="sector-tag active">Critical Infrastructure</span>
+          <span class="sector-tag">Finance</span>
+          <span class="sector-tag">Energy</span>
+        </div>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom:10px;">Notable Confirmed Victims</div>
+        <ul class="checklist">
+          <li><div class="check-icon priority">!</div><div class="check-label"><strong>DaVita Inc.</strong> (Apr 2025) — Kidney dialysis provider; 1.5TB exfiltrated; 200,000+ patients impacted</div></li>
+          <li><div class="check-icon priority">!</div><div class="check-label"><strong>City of St. Paul, Minnesota</strong> (Jul 2025) — Municipal government ransomware attack; claimed Aug 2025</div></li>
+          <li><div class="check-icon priority">!</div><div class="check-label"><strong>Texas Tech University System</strong> — Education sector breach with data published to leak site</div></li>
+          <li><div class="check-icon priority">!</div><div class="check-label"><strong>Kettering Health</strong> — Healthcare network, sensitive patient data exfiltrated</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: ATTACK TIMELINE -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <span class="section-title">Attack Timeline &amp; Evolution</span>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">SEPTEMBER 2024 — FIRST OBSERVED</div>
+        <div class="tl-desc">Interlock first surfaces in threat intelligence feeds. Initial campaigns use <strong>drive-by downloads from compromised legitimate websites</strong>, delivering payloads disguised as fake Chrome or Edge browser updates. Windows and Linux encryptors already developed — notably targeting virtual machines (VMs).</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">NOVEMBER 2024 — CISCO TALOS REPORTING</div>
+        <div class="tl-desc">Cisco Talos publishes first major TTP analysis. <strong>AzCopy used for exfiltration to Azure blob storage</strong> documented as a consistent TTP. NodeSnake RAT (Node.js-based) identified as primary C2 implant. Pattern of targeting virtualized environments confirmed.</div>
+      </div>
+      <div class="tl-item amber">
+        <div class="tl-date">MARCH – APRIL 2025 — EDUCATION SECTOR CAMPAIGN (FORTIGUARD CASE)</div>
+        <div class="tl-desc">FortiGuard IR documents a multi-month intrusion against a North American education institution. NodeSnakeRAT implant planted <strong>March 31, 2025</strong>. Persistence via 'ChromeUpdater' registry autorun. Lateral movement via RDP on April 3 using a dormant default Administrator account. Second JavaScript implant (InterlockRAT) deployed April 21.</div>
+      </div>
+      <div class="tl-item amber">
+        <div class="tl-date">APRIL 2025 — DAVITA BREACH</div>
+        <div class="tl-desc">Most impactful confirmed Interlock attack to date. <strong>DaVita kidney dialysis provider</strong> loses 1.5TB of patient data. Over 200,000 patients affected. Attack demonstrates Interlock's willingness to target healthcare critical infrastructure.</div>
+      </div>
+      <div class="tl-item cyan">
+        <div class="tl-date">MAY 2025 — CLICKFIX TECHNIQUE ADDED</div>
+        <div class="tl-desc">Interlock expands initial access arsenal. <strong>ClickFix social engineering</strong> technique adopted — users visiting compromised websites are prompted with fake CAPTCHA or browser alert screens, tricking them into pressing keyboard shortcuts that execute hidden PowerShell commands downloading RATs.</div>
+      </div>
+      <div class="tl-item cyan">
+        <div class="tl-date">JUNE–JULY 2025 — FBI / CISA JOINT ADVISORY</div>
+        <div class="tl-desc">FBI and CISA issue joint advisory <strong>AA25-203A</strong> (July 22, 2025). Co-signed by HHS and MS-ISAC. Advisory documents <strong>upgraded encryptors resistant to detection</strong>, Windows and Linux VM encryption capability, and IOCs from FBI investigations as recently as June 2025. PHP-based NodeSnake RAT iteration identified as more evasion-capable.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">AUGUST 2025 — CITY OF ST. PAUL CLAIMED</div>
+        <div class="tl-desc">Interlock publicly claims responsibility for the July 2025 attack against the City of St. Paul, Minnesota, posting the municipality on the "Worldwide Secrets Blog" leak site. Municipal government data published after non-payment.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">SEPTEMBER 2025 — INFRASTRUCTURE ROTATION + RESUMED CAMPAIGN</div>
+        <div class="tl-desc">FortiGuard case: After months of dormancy (likely due to beachhead endpoint offline), Interlock rotates C2 infrastructure on Sept 4. Resumes activity Sept 5 with new NodeSnakeRAT infection chain. Sept 15: ScreenConnect + RDP used to access file server. <strong>AzCopy (renamed win64.exe) exfiltrates 250GB</strong>.</div>
+      </div>
+      <div class="tl-item amber">
+        <div class="tl-date">LATE 2025 — HOTTA KILLER INTRODUCED</div>
+        <div class="tl-desc">Interlock introduces a <strong>custom process-termination utility dubbed "Hotta Killer"</strong>. Designed to disable EDR/AV solutions during active intrusions. Exploits a zero-day vulnerability (CVE-2025-61155) in a gaming anti-cheat driver to bypass kernel-level protections and kill security tools including FortiEDR.</div>
+      </div>
+      <div class="tl-item cyan">
+        <div class="tl-date">EARLY 2026 — AI-GENERATED SLOPOLY MALWARE</div>
+        <div class="tl-desc">IBM X-Force discovers <strong>"Slopoly"</strong> — a PowerShell-based backdoor/C2 framework likely generated using a large language model (LLM). Indicators include extensive in-code commentary, structured error handling, clearly named variables — hallmarks of AI-generated code. Slopoly enables Interlock to maintain persistent server access for 8+ days. Delivered via <strong>JunkFiction loader</strong> after ClickFix compromise.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: KILL CHAIN -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <span class="section-title">Attack Kill Chain</span>
+    </div>
+    <div class="killchain">
+      <div class="kc-phase">
+        <div class="kc-phase-num">PHASE 01</div>
+        <div class="kc-phase-name">Initial Access</div>
+        <ul class="kc-tools">
+          <li>Drive-by download</li>
+          <li>ClickFix phishing</li>
+          <li>Fake browser updates</li>
+          <li>Stolen credentials (IABs)</li>
+          <li>VPN exploitation</li>
+        </ul>
+      </div>
+      <div class="kc-phase">
+        <div class="kc-phase-num">PHASE 02</div>
+        <div class="kc-phase-name">Execution</div>
+        <ul class="kc-tools">
+          <li>PowerShell -EncodedCmd</li>
+          <li>JunkFiction loader</li>
+          <li>rundll32.exe abuse</li>
+          <li>Scheduled tasks (SYSTEM)</li>
+          <li>Base64-encoded scripts</li>
+        </ul>
+      </div>
+      <div class="kc-phase">
+        <div class="kc-phase-num">PHASE 03</div>
+        <div class="kc-phase-name">Persistence &amp; C2</div>
+        <ul class="kc-tools">
+          <li>NodeSnake RAT</li>
+          <li>InterlockRAT (JS/PHP)</li>
+          <li>Slopoly backdoor</li>
+          <li>ChromeUpdater reg key</li>
+          <li>Cobalt Strike / SystemBC</li>
+        </ul>
+      </div>
+      <div class="kc-phase">
+        <div class="kc-phase-num">PHASE 04</div>
+        <div class="kc-phase-name">Discovery &amp; Recon</div>
+        <ul class="kc-tools">
+          <li>System enum (ARP, drives)</li>
+          <li>Service enumeration</li>
+          <li>AD reconnaissance</li>
+          <li>Network scanning</li>
+          <li>AnyDesk / PuTTY</li>
+        </ul>
+      </div>
+      <div class="kc-phase">
+        <div class="kc-phase-num">PHASE 05</div>
+        <div class="kc-phase-name">Lateral Movement</div>
+        <ul class="kc-tools">
+          <li>RDP (default admin acct)</li>
+          <li>ScreenConnect</li>
+          <li>Pass-the-hash</li>
+          <li>Mimikatz cred dump</li>
+          <li>ADCS (Certify)</li>
+        </ul>
+      </div>
+      <div class="kc-phase">
+        <div class="kc-phase-num">PHASE 06</div>
+        <div class="kc-phase-name">Defense Evasion</div>
+        <ul class="kc-tools">
+          <li>Hotta Killer (EDR kill)</li>
+          <li>CVE-2025-61155 exploit</li>
+          <li>Log wiping</li>
+          <li>TLS-encrypted C2</li>
+          <li>Tool renaming (win64.exe)</li>
+        </ul>
+      </div>
+      <div class="kc-phase">
+        <div class="kc-phase-num">PHASE 07</div>
+        <div class="kc-phase-name">Exfiltration</div>
+        <ul class="kc-tools">
+          <li>AzCopy → Azure blobs</li>
+          <li>Azure Storage Explorer</li>
+          <li>WinSCP / FTP</li>
+          <li>250GB+ per victim</li>
+        </ul>
+      </div>
+      <div class="kc-phase">
+        <div class="kc-phase-num">PHASE 08</div>
+        <div class="kc-phase-name">Impact</div>
+        <ul class="kc-tools">
+          <li>AES + RSA encryption</li>
+          <li>VM targeting (ESXi)</li>
+          <li>.!NT3RLOCK extension</li>
+          <li>Event log erasure</li>
+          <li>Double extortion note</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: MITRE ATT&CK -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <span class="section-title">MITRE ATT&amp;CK Mapping (Framework v17)</span>
+    </div>
+    <table class="ttp-table">
+      <thead>
+        <tr>
+          <th>ATT&amp;CK ID</th>
+          <th>Tactic</th>
+          <th>Technique</th>
+          <th>Interlock Implementation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="ttp-id">T1189</td>
+          <td class="ttp-tactic">Initial Access</td>
+          <td class="ttp-name">Drive-by Compromise</td>
+          <td class="ttp-detail">Victims lured to compromised legitimate websites; malicious payload downloaded without explicit user action</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1204.002</td>
+          <td class="ttp-tactic">Execution</td>
+          <td class="ttp-name">Malicious File (User Execution)</td>
+          <td class="ttp-detail">ClickFix: fake CAPTCHA/browser alert tricks users into executing hidden PowerShell via keyboard shortcut</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1078</td>
+          <td class="ttp-tactic">Initial Access / Persistence</td>
+          <td class="ttp-name">Valid Accounts</td>
+          <td class="ttp-detail">Stolen credentials from IABs or credential harvesting; dormant default Administrator accounts abused for RDP</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1059.001</td>
+          <td class="ttp-tactic">Execution</td>
+          <td class="ttp-name">PowerShell</td>
+          <td class="ttp-detail">Base64-encoded PowerShell commands download second-stage payloads; Slopoly is a full PowerShell C2 framework</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1547.001</td>
+          <td class="ttp-tactic">Persistence</td>
+          <td class="ttp-name">Registry Run Keys</td>
+          <td class="ttp-detail">"ChromeUpdater" registry autorun key created for NodeSnakeRAT persistence; updated as payloads rotate</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1053.005</td>
+          <td class="ttp-tactic">Persistence</td>
+          <td class="ttp-name">Scheduled Task</td>
+          <td class="ttp-detail">Ransomware encryptor configured as scheduled task running as SYSTEM using Windows Task Scheduler</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1055</td>
+          <td class="ttp-tactic">Defense Evasion</td>
+          <td class="ttp-name">Process Injection</td>
+          <td class="ttp-detail">Custom tools inject into legitimate processes; rundll32.exe implicated in unauthorized network requests</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1562.001</td>
+          <td class="ttp-tactic">Defense Evasion</td>
+          <td class="ttp-name">Disable Security Tools</td>
+          <td class="ttp-detail">Hotta Killer utility terminates EDR/AV processes by exploiting CVE-2025-61155 in anti-cheat driver (BYOVD)</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1070.001</td>
+          <td class="ttp-tactic">Defense Evasion</td>
+          <td class="ttp-name">Clear Windows Event Logs</td>
+          <td class="ttp-detail">Windows encryptor programmatically erases event logs post-encryption to hinder forensic investigation</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1003.001</td>
+          <td class="ttp-tactic">Credential Access</td>
+          <td class="ttp-name">LSASS Memory Dump</td>
+          <td class="ttp-detail">Mimikatz deployed for credential harvesting; enables lateral movement with valid domain credentials</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1649</td>
+          <td class="ttp-tactic">Privilege Escalation</td>
+          <td class="ttp-name">Steal / Forge Auth Certs</td>
+          <td class="ttp-detail">Active Directory Certificate Services (ADCS) abused using Certify tool to forge certificates and escalate privileges</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1021.001</td>
+          <td class="ttp-tactic">Lateral Movement</td>
+          <td class="ttp-name">Remote Desktop Protocol</td>
+          <td class="ttp-detail">RDP used to pivot from beachhead to file servers; ScreenConnect used for remote interactive sessions</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1567.002</td>
+          <td class="ttp-tactic">Exfiltration</td>
+          <td class="ttp-name">Exfiltration to Cloud Storage</td>
+          <td class="ttp-detail">AzCopy (often renamed, e.g., win64.exe) uploads data to attacker-controlled Azure Blob Storage accounts</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1071.001</td>
+          <td class="ttp-tactic">C2</td>
+          <td class="ttp-name">Web Protocols (HTTP/S)</td>
+          <td class="ttp-detail">NodeSnake communicates via HTTP POST; TLS-encrypted HTTPS used to C2 server (150[.]171[.]27[.]10)</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1486</td>
+          <td class="ttp-tactic">Impact</td>
+          <td class="ttp-name">Data Encrypted for Impact</td>
+          <td class="ttp-detail">AES encryption with RSA key protection; targets VMs on both Windows and Linux; .!NT3RLOCK or .int3R1Ock extension appended</td>
+        </tr>
+        <tr>
+          <td class="ttp-id">T1657</td>
+          <td class="ttp-tactic">Impact</td>
+          <td class="ttp-name">Financial Theft / Extortion</td>
+          <td class="ttp-detail">Double extortion: ransom demanded in Bitcoin; unique victim ID for Tor negotiation; data published if unpaid</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 6: TOOLS & MALWARE -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <span class="section-title">Malware Arsenal &amp; Toolset</span>
+    </div>
+    <div class="card-grid">
+      <div class="card card-accent">
+        <div class="card-title">NodeSnake RAT</div>
+        <div class="card-value">Primary multi-stage C2 framework. Originally Node.js/JavaScript. Updated PHP variant is stealthier. Communicates via HTTP POST. Supports command execution, file transfer, environment recon. Tracked as InterlockRAT (Fortinet), WINDYTWIST.SEA (Mandiant), Interlock Backdoor (eSentire).</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-title">Slopoly Backdoor (2026)</div>
+        <div class="card-value"><span class="hl-red">AI-GENERATED.</span> PowerShell-based C2 client. IBM X-Force identifies LLM fingerprints (extensive commentary, structured logging, named variables). Enables 8+ day persistent server access. Deployed via JunkFiction loader post-ClickFix compromise.</div>
+      </div>
+      <div class="card card-amber-accent">
+        <div class="card-title">Hotta Killer</div>
+        <div class="card-value"><span class="hl">EDR/AV termination utility.</span> Custom process-killer exploiting CVE-2025-61155 in a gaming anti-cheat driver (BYOVD technique). Disables FortiEDR and other endpoint security products. Represents significant capability upgrade for defense evasion.</div>
+      </div>
+      <div class="card card-amber-accent">
+        <div class="card-title">JunkFiction Loader</div>
+        <div class="card-value">Crypter/loader used to deliver Interlock ransomware payload (64-bit Windows executable). Associated with Broomstick, SocksShell, PortStarter, SystemBC tool cluster. Enables stealthy payload delivery bypassing signature detection.</div>
+      </div>
+      <div class="card card-cyan-accent">
+        <div class="card-title">AzCopy (LOLBIN Abuse)</div>
+        <div class="card-value">Microsoft-signed Azure command-line utility. Used to exfiltrate 250GB+ per victim to attacker-controlled Azure blobs. Often renamed (win64.exe) to evade detection. Behavioral detection is more reliable than filename-based blocking.</div>
+      </div>
+      <div class="card card-cyan-accent">
+        <div class="card-title">Cobalt Strike / SystemBC</div>
+        <div class="card-value">Supplemental C2 frameworks used during post-exploitation. SystemBC provides SOCKS5 proxy tunneling. Cobalt Strike beacons enable interactive operator access. Used alongside custom RATs for redundancy.</div>
+      </div>
+      <div class="card card-green-accent">
+        <div class="card-title">Mimikatz</div>
+        <div class="card-value">Credential dumping from LSASS memory. Extracts NTLM hashes and Kerberos tickets for pass-the-hash and lateral movement. Standard tool in Interlock's credential access toolkit.</div>
+      </div>
+      <div class="card card-green-accent">
+        <div class="card-title">Remote Access Tools</div>
+        <div class="card-value">AnyDesk and PuTTY used for persistent remote access during long dwell periods. ScreenConnect observed for interactive sessions in FortiGuard case study. Enables stealthy operator interaction.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 7: IOCs -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <span class="section-title">Indicators of Compromise (IOCs)</span>
+    </div>
+    <div class="note-block">
+      <strong>⚠ Important:</strong> Interlock rotates infrastructure frequently. Specific IPs, domains, and hashes have limited longevity. <strong>Prioritize behavioral detection over static IOC blocking.</strong> FBI-provided hashes may include legitimate tools — vet before blocking. Hash data sourced from FBI investigations (June 2025) and FortiGuard IR (Jan 2026).
+    </div>
+    <div class="ioc-grid" style="margin-top:16px;">
+      <div class="ioc-block">
+        <div class="ioc-header">File Hashes — NodeSnakeRAT</div>
+        <ul class="ioc-list">
+          <li>63FD5E0811C0BCC7DF9FC3D712F39F829A8D6FF0<span class="ioc-note">j1wp4vw8.log — NodeSnakeRAT Stage 1 (SHA1)</span></li>
+          <li>6445E5CE51DA03934395ABB5411D3200D12ED7B3<span class="ioc-note">k4myle3i.dll — InterlockRAT/WINDYTWIST.SEA (SHA1)</span></li>
+          <li>BE39DBADFC9CFC494F1B7BF3A04E49C336E0FA0D<span class="ioc-note">win64.exe — AzCopy (renamed) (SHA1)</span></li>
+        </ul>
+      </div>
+      <div class="ioc-block">
+        <div class="ioc-header">Network Indicators</div>
+        <ul class="ioc-list">
+          <li>150[.]171[.]27[.]10<span class="ioc-note">C2 server — HTTPS/TLS encrypted comms (defanged)</span></li>
+          <li>*.blob.core.windows.net<span class="ioc-note">Azure Blob Storage — exfiltration destination</span></li>
+          <li>*.trycloudflare.com<span class="ioc-note">Cloudflare Tunnel — C2 beaconing infrastructure</span></li>
+          <li>[Tor] .onion negotiation URL<span class="ioc-note">Ransom negotiation via Tor browser unique victim code</span></li>
+        </ul>
+      </div>
+      <div class="ioc-block">
+        <div class="ioc-header">File System Artifacts</div>
+        <ul class="ioc-list">
+          <li>*.!NT3RLOCK<span class="ioc-note">Encrypted file extension — Windows encryptor</span></li>
+          <li>*.int3R1Ock<span class="ioc-note">Alternate encrypted file extension variant</span></li>
+          <li>ChromeUpdater (Registry)<span class="ioc-note">HKCU\Software\Microsoft\Windows\CurrentVersion\Run</span></li>
+          <li>win64.exe<span class="ioc-note">AzCopy renamed binary — look for Azure upload activity</span></li>
+        </ul>
+      </div>
+      <div class="ioc-block">
+        <div class="ioc-header">Behavioral Indicators</div>
+        <ul class="ioc-list">
+          <li>PowerShell -EncodedCommand / -enc / IEX<span class="ioc-note">Encoded command execution — stage 1 download</span></li>
+          <li>rundll32.exe → outbound network connections<span class="ioc-note">Unusual rundll32 network activity signals injection</span></li>
+          <li>azcopy.exe / win64.exe → blob.core.windows.net<span class="ioc-note">Bulk data transfer to Azure — exfiltration in progress</span></li>
+          <li>EDR/AV service termination (taskkill / sc stop)<span class="ioc-note">Hotta Killer activity pre-encryption</span></li>
+          <li>Certify.exe execution<span class="ioc-note">ADCS certificate abuse / privilege escalation</span></li>
+          <li>ScreenConnect spawning cmd/powershell<span class="ioc-note">Operator interactive access during lateral movement</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 8: KQL DETECTION -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <span class="section-title">Detection Rules (Microsoft Sentinel / Defender KQL)</span>
+    </div>
+
+    <div class="kql-block">
+      <div class="kql-label">DETECTION 01 — Encoded PowerShell Execution (T1059.001)</div>
+      <div class="kql-code"><span class="kql-kw">DeviceProcessEvents</span>
+<span class="kql-op">|</span> <span class="kql-fn">where</span> FileName <span class="kql-op">=~</span> <span class="kql-str">"powershell.exe"</span>
+<span class="kql-op">|</span> <span class="kql-fn">where</span> ProcessCommandLine <span class="kql-fn">has_any</span> (<span class="kql-str">"-enc"</span>, <span class="kql-str">"EncodedCommand"</span>, <span class="kql-str">"IEX"</span>, <span class="kql-str">"-nop"</span>, <span class="kql-str">"-w hidden"</span>)
+<span class="kql-op">|</span> <span class="kql-fn">project</span> Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName
+<span class="kql-comment">// Tune: exclude known admin tooling; alert on user-context execution</span></div>
+    </div>
+
+    <div class="kql-block">
+      <div class="kql-label">DETECTION 02 — AzCopy / Renamed Binary Exfiltration (T1567.002)</div>
+      <div class="kql-code"><span class="kql-kw">DeviceProcessEvents</span>
+<span class="kql-op">|</span> <span class="kql-fn">where</span> FileName <span class="kql-op">=~</span> <span class="kql-str">"azcopy.exe"</span>
+    <span class="kql-op">or</span> (SHA1 <span class="kql-op">==</span> <span class="kql-str">"BE39DBADFC9CFC494F1B7BF3A04E49C336E0FA0D"</span>)
+<span class="kql-op">|</span> <span class="kql-fn">project</span> Timestamp, DeviceName, FileName, FolderPath, ProcessCommandLine
+<span class="kql-comment">// SHA1 matches renamed AzCopy (win64.exe) confirmed by FortiGuard IR</span></div>
+    </div>
+
+    <div class="kql-block">
+      <div class="kql-label">DETECTION 03 — Azure Blob Exfiltration (Network) (T1567.002)</div>
+      <div class="kql-code"><span class="kql-kw">DeviceNetworkEvents</span>
+<span class="kql-op">|</span> <span class="kql-fn">where</span> RemoteUrl <span class="kql-fn">has</span> <span class="kql-str">"blob.core.windows.net"</span>
+<span class="kql-op">|</span> <span class="kql-fn">where</span> InitiatingProcessFileName <span class="kql-fn">has_any</span> (<span class="kql-str">"azcopy"</span>, <span class="kql-str">"win64"</span>, <span class="kql-str">"storageexplorer"</span>)
+<span class="kql-op">|</span> <span class="kql-fn">summarize</span> TotalBytes = sum(SentBytes), Count = count() <span class="kql-fn">by</span> DeviceName, RemoteUrl, bin(Timestamp, 1h)
+<span class="kql-op">|</span> <span class="kql-fn">where</span> TotalBytes > <span class="kql-str">100000000</span> <span class="kql-comment">// Alert on >100MB transfers</span></div>
+    </div>
+
+    <div class="kql-block">
+      <div class="kql-label">DETECTION 04 — EDR/AV Termination Attempts (T1562.001 — Hotta Killer)</div>
+      <div class="kql-code"><span class="kql-kw">DeviceProcessEvents</span>
+<span class="kql-op">|</span> <span class="kql-fn">where</span> ProcessCommandLine <span class="kql-fn">has_any</span> (
+    <span class="kql-str">"taskkill"</span>, <span class="kql-str">"sc stop"</span>, <span class="kql-str">"net stop"</span>
+)
+<span class="kql-op">|</span> <span class="kql-fn">where</span> ProcessCommandLine <span class="kql-fn">has_any</span> (
+    <span class="kql-str">"fortiedr"</span>, <span class="kql-str">"mssense"</span>, <span class="kql-str">"csfalconservice"</span>,
+    <span class="kql-str">"carbonblack"</span>, <span class="kql-str">"cylance"</span>, <span class="kql-str">"avgsvc"</span>, <span class="kql-str">"mcafee"</span>
+)
+<span class="kql-op">|</span> <span class="kql-fn">project</span> Timestamp, DeviceName, AccountName, ProcessCommandLine</div>
+    </div>
+
+    <div class="kql-block">
+      <div class="kql-label">DETECTION 05 — NodeSnakeRAT Persistence via ChromeUpdater Registry (T1547.001)</div>
+      <div class="kql-code"><span class="kql-kw">DeviceRegistryEvents</span>
+<span class="kql-op">|</span> <span class="kql-fn">where</span> RegistryKey <span class="kql-fn">has</span> <span class="kql-str">"CurrentVersion\\Run"</span>
+<span class="kql-op">|</span> <span class="kql-fn">where</span> RegistryValueName <span class="kql-fn">has_any</span> (<span class="kql-str">"ChromeUpdater"</span>, <span class="kql-str">"Chrome Updater"</span>)
+<span class="kql-op">|</span> <span class="kql-fn">where</span> RegistryValueData <span class="kql-fn">has_any</span> (<span class="kql-str">".log"</span>, <span class="kql-str">".dll"</span>, <span class="kql-str">"powershell"</span>)
+<span class="kql-op">|</span> <span class="kql-fn">project</span> Timestamp, DeviceName, RegistryKey, RegistryValueName, RegistryValueData</div>
+    </div>
+
+    <div class="kql-block">
+      <div class="kql-label">DETECTION 06 — ADCS Abuse via Certify.exe (T1649)</div>
+      <div class="kql-code"><span class="kql-kw">DeviceProcessEvents</span>
+<span class="kql-op">|</span> <span class="kql-fn">where</span> FileName <span class="kql-op">=~</span> <span class="kql-str">"certify.exe"</span>
+    <span class="kql-op">or</span> ProcessCommandLine <span class="kql-fn">has_any</span> (<span class="kql-str">"find /vulnerable"</span>, <span class="kql-str">"request /ca"</span>, <span class="kql-str">"ESC1"</span>, <span class="kql-str">"ESC8"</span>)
+<span class="kql-op">|</span> <span class="kql-fn">project</span> Timestamp, DeviceName, AccountName, ProcessCommandLine
+<span class="kql-comment">// Any Certify execution in non-PKI-admin context is suspicious</span></div>
+    </div>
+
+    <div class="kql-block">
+      <div class="kql-label">DETECTION 07 — Ransomware File Extension Append (T1486)</div>
+      <div class="kql-code"><span class="kql-kw">DeviceFileEvents</span>
+<span class="kql-op">|</span> <span class="kql-fn">where</span> FileName <span class="kql-fn">endswith</span> <span class="kql-str">".!NT3RLOCK"</span>
+    <span class="kql-op">or</span> FileName <span class="kql-fn">endswith</span> <span class="kql-str">".int3R1Ock"</span>
+<span class="kql-op">|</span> <span class="kql-fn">summarize</span> FileCount = count() <span class="kql-fn">by</span> DeviceName, bin(Timestamp, 5m)
+<span class="kql-op">|</span> <span class="kql-fn">where</span> FileCount > <span class="kql-str">10</span>
+<span class="kql-comment">// High count = active encryption — CRITICAL ALERT</span></div>
+    </div>
+  </div>
+
+  <!-- SECTION 9: IMPACT -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <span class="section-title">Impact Assessment</span>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="card card-accent" style="margin-bottom:16px;">
+          <div class="card-title">Financial Impact</div>
+          <div class="card-value">Average ransomware breach costs organizations <span class="hl-red">$4.99M to recover</span> (IBM). Ransom demands in Bitcoin, amount undisclosed until victim contacts Tor site. Multiple victims have incurred regulatory fines alongside ransom/recovery costs.</div>
+        </div>
+        <div class="card card-amber-accent" style="margin-bottom:16px;">
+          <div class="card-title">Operational Disruption</div>
+          <div class="card-value">VM-targeted encryption causes immediate service outage for virtualized workloads. Healthcare victims face patient care disruption. Government victims face service delivery failures. Dwell time of <span class="hl">17 days</span> means extensive data theft before detection.</div>
+        </div>
+      </div>
+      <div>
+        <div class="card card-cyan-accent" style="margin-bottom:16px;">
+          <div class="card-title">Data Exposure</div>
+          <div class="card-value">Double extortion with proven willingness to publish. DaVita: <span class="hl-cyan">1.5TB stolen / 200,000+ patients</span>. FortiGuard case: <span class="hl-cyan">250GB exfiltrated</span> in single session. Data includes PII, PHI, financial records, operational data. Published on "Worldwide Secrets Blog" indefinitely.</div>
+        </div>
+        <div class="card card-green-accent">
+          <div class="card-title">Reputational &amp; Regulatory</div>
+          <div class="card-value">Healthcare victims face HIPAA breach notification requirements. Education victims face FERPA concerns. Government victims face public trust damage. Data publication creates ongoing exposure beyond the initial incident.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 10: MITIGATIONS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <span class="section-title">Mitigation &amp; Defensive Recommendations</span>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="card-title" style="margin-bottom:12px;">IMMEDIATE PRIORITY ACTIONS</div>
+        <ul class="checklist">
+          <li><div class="check-icon priority">!</div><div class="check-label"><strong>Patch CVE-2025-61155:</strong> Anti-cheat driver vulnerability exploited by Hotta Killer. Ensure all gaming/kernel drivers are updated. Block known vulnerable driver hashes.</div></li>
+          <li><div class="check-icon priority">!</div><div class="check-label"><strong>Audit ADCS Configurations:</strong> Run Certify or PingCastle to identify ESC1–ESC8 misconfigurations. Remove unnecessary enrollment rights from low-privileged accounts.</div></li>
+          <li><div class="check-icon priority">!</div><div class="check-label"><strong>Restrict AzCopy / Cloud Storage Tools:</strong> Block unauthorized AzCopy execution via application control (AppLocker/WDAC). Monitor all outbound traffic to blob.core.windows.net.</div></li>
+          <li><div class="check-icon priority">!</div><div class="check-label"><strong>Enable PowerShell Constrained Language Mode + Script Block Logging:</strong> Captures encoded commands, IEX execution, and Slopoly-style C2 frameworks in Windows Event ID 4104.</div></li>
+          <li><div class="check-icon priority">!</div><div class="check-label"><strong>Disable Default / Unused Admin Accounts:</strong> Interlock abused a dormant default Administrator account for RDP. Audit and disable or rename all built-in administrative accounts.</div></li>
+        </ul>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom:12px;">STRATEGIC SECURITY CONTROLS</div>
+        <ul class="checklist">
+          <li><div class="check-icon">✓</div><div class="check-label"><strong>DNS Filtering + Web Proxy:</strong> Block access to known ClickFix distribution sites and suspicious domains. Enforce web filtering for all users including remote workers.</div></li>
+          <li><div class="check-icon">✓</div><div class="check-label"><strong>User Security Awareness Training:</strong> Train staff to recognize ClickFix social engineering — particularly fake CAPTCHA/browser update prompts that request keyboard input.</div></li>
+          <li><div class="check-icon">✓</div><div class="check-label"><strong>MFA on All Remote Access (VPN/RDP/ADFS):</strong> Blocks credential-based initial access from IAB-purchased credentials. Phishing-resistant MFA (FIDO2) preferred.</div></li>
+          <li><div class="check-icon">✓</div><div class="check-label"><strong>Network Segmentation + Egress Filtering:</strong> Prevent lateral movement. Limit outbound HTTPS to known cloud services. Alert on unexpected Azure storage tenants.</div></li>
+          <li><div class="check-icon">✓</div><div class="check-label"><strong>VM-Specific EDR + Backup Isolation:</strong> Deploy EDR with hypervisor/ESXi visibility. Maintain offline, immutable backups tested regularly for ransomware recovery.</div></li>
+          <li><div class="check-icon">✓</div><div class="check-label"><strong>Threat Hunting (17-Day Window):</strong> Proactively hunt for NodeSnakeRAT, ChromeUpdater registry keys, ScreenConnect spawning shells, and AzCopy during dwell period before encryption begins.</div></li>
+          <li><div class="check-icon">✓</div><div class="check-label"><strong>CISA Resources:</strong> Utilize CISA's Cyber Hygiene Services and Ransomware Readiness Assessment. Reference advisory AA25-203A for full IOC and TTP tables. Subscribe to MS-ISAC alerts.</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-text">// ANALYST ASSESSMENT //</div></div>
+
+  <!-- FINAL ASSESSMENT -->
+  <div class="exec-summary" style="border-color: var(--amber-dim); border-left-color: var(--amber); background: linear-gradient(135deg, rgba(245,166,35,0.06) 0%, transparent 60%);">
+    <strong style="color:var(--amber);">Final Analyst Assessment — March 2026:</strong><br><br>
+    Interlock represents a <strong>high-maturity, closed-group ransomware threat</strong> that has demonstrated both tactical discipline (17-day dwell time, infrastructure rotation) and rapid capability evolution (AI-generated malware, BYOVD EDR-killing). The group's decision to <strong>avoid the RaaS model</strong> means its tooling and operations are tightly controlled and harder to disrupt through affiliate takedowns.<br><br>
+    The introduction of <strong>Slopoly (AI-generated malware)</strong> is a strategic signal: LLM-assisted malware development significantly reduces the time-to-weaponize for new C2 frameworks, meaning the toolset will continue to evolve rapidly. Unit 42's 2026 Global Incident Response Report independently corroborates AI being used in ransomware engagements, suggesting this is an industry-wide shift, not an Interlock-specific anomaly.<br><br>
+    <strong>Detection window is narrow but real:</strong> The consistent 17-day pre-encryption dwell time provides SOC teams with an opportunity to detect and contain intrusions before destructive impact — if behavioral monitoring for NodeSnakeRAT C2, AzCopy exfiltration, and EDR termination is in place. Organizations without visibility into encoded PowerShell execution and outbound cloud storage transfers will not detect this threat in time.
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>// INTERLOCK RANSOMWARE THREAT REPORT · MARCH 2026</div>
+  <div>SOURCES: <span>FBI/CISA AA25-203A</span> · <span>IBM X-Force</span> · <span>FortiGuard Labs</span> · <span>Arctic Wolf</span> · <span>Halcyon</span> · <span>Cyble</span> · <span>BleepingComputer</span></div>
+  <div>TLP: <span>WHITE</span> — UNRESTRICTED</div>
+</div>
+
+</body>
+</html>
